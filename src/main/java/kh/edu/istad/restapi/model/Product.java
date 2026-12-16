@@ -28,6 +28,9 @@ public class Product {
     @Column(nullable = false)
     private boolean isAvailable;
 
+    @Column(nullable = false)
+    private Integer quantity;
+
     @ManyToOne
     private Category category;
 

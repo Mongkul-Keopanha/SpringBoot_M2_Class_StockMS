@@ -1,6 +1,7 @@
 package kh.edu.istad.restapi.service.Impl;
 
-import kh.edu.istad.restapi.dto.CreateUserRequest;
+import kh.edu.istad.restapi.dto.UserCreateRequest;
+import kh.edu.istad.restapi.dto.UserUpdateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
 import kh.edu.istad.restapi.mapper.UserMapper;
 import kh.edu.istad.restapi.model.User;
@@ -31,7 +32,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> getAll() {
+    public List<UserResponse> getAllUser() {
         return userRepository.findAll()
                 .stream()
                 .map(userMapper::mapUserToUserResponse)
@@ -39,7 +40,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse getById(UUID id) {
+    public UserResponse getUserById(UUID id) {
         return userRepository.findById(id)
                 .map(userMapper::mapUserToUserResponse)
                 .orElseThrow(()-> new ResponseStatusException(
@@ -48,16 +49,43 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User create(CreateUserRequest request) {
-        User user = new User();
-        user.setName(request.name());
-        user.setUsername(request.username());
-        user.setPassword(request.password());
-        return null;
+    public UserResponse createUser(UserCreateRequest request) {
+        //         Validate conflicting username
+        //        Validate User already exist
+        if (userRepository.checkUsername(request.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Username already exist");
+        }
+
+//       repository.findByUsername(request.username()).ifPresent(
+//               user -> {throw new ResponseStatusException(HttpStatus.CONFLICT, "User already exist");}
+//       );
+
+        if(userRepository.existsByUsername(request.username())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username Already Exists");
+        };
+
+        // transfer or map dto to entity
+        User newUser = userMapper.fromCreateUserRequest(request);
+        newUser.setActive(Boolean.TRUE);
+
+        userRepository.save(newUser);
+
+        return userMapper.mapUserToUserResponse(newUser);
     }
 
     @Override
-    public void deleteById(UUID id) {
+    public UserResponse updateUserById(UUID id, UserUpdateRequest request) {
+        User updatedUser = userRepository.findById(id).orElseThrow( () -> new ResponseStatusException(HttpStatus.NOT_FOUND,"User not Found"));
+
+        updatedUser.setName(request.name());
+        updatedUser.setActive(request.isActive());
+        userRepository.save(updatedUser);
+
+        return userMapper.mapUserToUserResponse(updatedUser);
+    }
+
+    @Override
+    public void deleteUserById(UUID id) {
         userRepository.deleteById(id);
     }
 

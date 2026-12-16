@@ -1,8 +1,8 @@
 package kh.edu.istad.restapi.controller;
 
-import kh.edu.istad.restapi.dto.CreateUserRequest;
+import kh.edu.istad.restapi.dto.UserCreateRequest;
+import kh.edu.istad.restapi.dto.UserUpdateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
-import kh.edu.istad.restapi.model.User;
 import kh.edu.istad.restapi.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,27 +28,35 @@ public class UserController {
     }
 
     @GetMapping
-    public List<UserResponse> getAll() {
-        return userService.getAll();
+    public List<UserResponse> getAllUser() {
+        return userService.getAllUser();
     }
 
     @GetMapping("/{id}")
-    public UserResponse getById(@PathVariable UUID id) {
-        return userService.getById(id);
+    public UserResponse getUser(@PathVariable UUID id) {
+        return userService.getUserById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public User createUser(
-            @RequestBody CreateUserRequest createRequest)
+    public UserResponse createUser(
+            @RequestBody UserCreateRequest createRequest)
     {
-       return userService.create( createRequest);
+       return userService.createUser(createRequest);
+    }
+
+    @PatchMapping("/{id}")
+    public UserResponse updateUser(
+            @PathVariable UUID id,
+            @RequestBody UserUpdateRequest request
+    ) {
+        return userService.updateUserById(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public String deleteUser(@PathVariable UUID id) {
-        userService.deleteById(id);
+        userService.deleteUserById(id);
         return "User ID: "+ id +" is successfully deleted.";
     }
 

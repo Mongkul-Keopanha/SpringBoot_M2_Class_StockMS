@@ -11,17 +11,21 @@ import java.util.UUID;
 @Entity
 @Table(name = "m2_users")
 public class User {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+    @Id @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
     @Column(length = 50, nullable = false)
     private String name;
+
     @Column(length = 50, nullable = false,  unique = true)
     private String username;
+
     @Column(nullable = false)
     private String password;
+
     @Column(nullable = false)
     private String role;
+
     @Column(nullable = false)
     private boolean isActive;
 
