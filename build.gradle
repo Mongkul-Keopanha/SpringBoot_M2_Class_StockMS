@@ -6,7 +6,7 @@ plugins {
 
 group = 'kh.edu.istad'
 version = '0.0.1-SNAPSHOT'
-description = 'm2-restApi'
+description = 'm2-stockMS'
 
 java {
     toolchain {
@@ -19,6 +19,9 @@ repositories {
 }
 
 dependencies {
+    // api validation
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
     // mapstruct and lombok
     compileOnly("org.mapstruct:mapstruct:1.6.3")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
